@@ -1,173 +1,687 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#FF4A0F">
-    <meta name="api-base-url" content="">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF4A0F'/%3E%3Cg fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 9v9m0 28v9M9 32h9m28 0h9M16 16l7 7m18 18 7 7m0-32-7 7M23 41l-7 7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='5' fill='white'/%3E%3C/svg%3E">
-    <title>Another AI Thing — Scheme Assistant</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --orange: #ff4a0f;
-        --paper: #fafafa;
-        --panel: #ededed;
-        --white: #fff;
-        --ink: #1d1d1b;
-        --muted: #6f6f6c;
-        --line: #dededb;
-        --body-font: Inter, "Helvetica Neue", Arial, sans-serif;
-        --mono-font: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-        font-family: var(--body-font);
-        color: var(--ink);
-        background: var(--paper);
-      }
 
-      * { box-sizing: border-box; }
-      body { min-width: 0; margin: 0; background: var(--paper); }
-      a { color: inherit; }
-      .site-shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; padding: 26px 0 48px; }
-      .site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
-      .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
-      .brand-mark { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 15px; background: var(--orange); color: var(--white); }
-      .brand-mark svg { width: 27px; height: 27px; }
-      .brand-name { font: 700 14px/1 var(--mono-font); letter-spacing: .07em; }
-      .header-label, .eyebrow, .art-caption, .step-number { font-family: var(--mono-font); text-transform: uppercase; letter-spacing: .08em; }
-      .header-label { color: var(--muted); font-size: 10px; }
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FF4A0F">
+  <meta name="api-base-url" content="">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF4A0F'/%3E%3Cg fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 9v9m0 28v9M9 32h9m28 0h9M16 16l7 7m18 18 7 7m0-32-7 7M23 41l-7 7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='5' fill='white'/%3E%3C/svg%3E">
+  <title> Scheme-Matching Assistant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --orange: #ff4a0f;
+      --paper: #fafafa;
+      --panel: #ededed;
+      --white: #fff;
+      --ink: #1d1d1b;
+      --muted: #6f6f6c;
+      --line: #dededb;
+      --body-font: Inter, "Helvetica Neue", Arial, sans-serif;
+      --mono-font: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-family: var(--body-font);
+      color: var(--ink);
+      background: var(--paper);
+    }
 
-      .page-layout { display: grid; gap: 18px; }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 0;
+      margin: 0;
+      background: #f5b1b1
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .site-shell {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 26px 0 48px;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 15px;
+      background: #e57f84;
+      color: var(--white);
+    }
+
+    .brand-mark svg {
+      width: 27px;
+      height: 27px;
+      color: #40766d;
+    }
+
+    .brand-name {
+      font: 700 14px/1 var(--mono-font);
+      letter-spacing: .07em;
+      color: #40766d;
+    }
+
+    .header-label,
+    .eyebrow,
+    .art-caption,
+    .step-number {
+      font-family: var(--mono-font);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .header-label {
+      color:#40766d;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .page-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      display: grid;
+      min-height: 340px;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 28px;
+      overflow: hidden;
+      padding: clamp(28px, 5vw, 58px);
+      border-radius: 30px;
+      background: #e57f84;
+      color: var(--white);
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(38px, 5.5vw, 68px);
+      font-weight: 600;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+
+    .hero-copy {
+      max-width: 440px;
+      margin: 20px 0 0;
+      color: #4c6f6d;
+      font-size: 16px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .hero-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+      padding: 12px 17px;
+      border: 1.5px solid #40766d;
+      border-radius: 999px;
+      color: #40766d;
+      font: 12px var(--mono-font);
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+      font-weight: 550;
+    }
+
+    .hero-action:hover {
+      transform: translateY(-2px);
+      background: #40766d;
+      color:#e57f84;
+    }
+
+    .hero-action svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .hero-art {
+      position: relative;
+      display: flex;
+      min-height: 240px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-ascii {
+      margin: 0;
+      color: #4c6f6d;
+      font: clamp(10px, 1.3vw, 16px)/1.28 var(--mono-font);
+      letter-spacing: .08em;
+      white-space: pre;
+    }
+
+    .art-caption {
+      position: absolute;
+      right: 0;
+      bottom: -27px;
+      margin: 0;
+      color: #4c6f6d;
+      font-size: 9px;
+      line-height: 1.6;
+      text-align: right;
+      font-weight: 800;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .chat-card,
+    .guide-card {
+      min-width: 0;
+      border-radius: 28px;
+    }
+
+    .chat-card {
+      padding: clamp(18px, 3vw, 30px);
+      background: #adb4bf;
+      border: 2px solid #6a9b8f;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-top h2,
+    .guide-card h2 {
+      margin: 0;
+      font-size: clamp(21px, 2.4vw, 28px);
+      font-weight: 550;
+      letter-spacing: -.045em;
+      color: #3e796b;
+    }
+
+    .section-kicker {
+      margin: 0 0 8px;
+      color: #3e796b;
+      font: 9px  var(--mono-font);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .live-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color:#3e796b;
+      font: 9px var(--mono-font);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .live-mark::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background:#3e796b;
+      content: "";
+    }
+
+    #chat {
+      height: min(52vh, 500px);
+      min-height: 310px;
+      overflow-y: auto;
+      padding: 18px;
+      border: 2px solid #6a9b8f;
+      border-radius: 20px;
+      background: #f5b1b1;
+    }
+
+    .message {
+      max-width: 82%;
+      margin: 10px 0;
+      padding: 13px 16px;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      transition: transform .18s ease;
+    }
+
+    .assistant {
+      border: 1px solid #adb4bf;
+      background: #adb4bf;
+      border: 2px solid #6a9b8f;
+    }
+
+    .message.error {
+      color: #3e796b;
+      font-weight: 400;
+      font-size: 18px;
+      font-family:sans-serif;
+    }
+
+    .user {
+      margin-left: auto;
+      background: var(--orange);
+      color: var(--white);
+    }
+
+    .message.results {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .results h3 {
+      margin: 18px 0 9px;
+      font: 700 10px var(--mono-font);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .results table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      font-size: 13px;
+    }
+
+    .results th,
+    .results td {
+      padding: 10px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .results th {
+      background: var(--panel);
+      font: 9px var(--mono-font);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .results a {
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .results tr {
+      transition: background .16s ease;
+    }
+
+    .results tbody tr:hover {
+      background: #fff4ef;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 13px 18px;
+      border: 2px solid #6a9b8f;
+      border-radius: 999px;
+      outline: none;
+      background: #f5b1b1;
+      color: #4c6f6d;
+      font: 14px var(--body-font);
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input:focus {
+      border-color: #e57f84;
+      box-shadow: 0 0 0 3px rgba(255, 74, 15, .12);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 21px;
+      border: 1px solid #4c6f6d;
+      border-radius: 999px;
+      background: #f5b1b1;
+      color: #4c6f6d;
+      font: 14px var(--mono-font);
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease, opacity .2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #4c6f6d;
+      border-color: #4c6f6d;
+      color: #f5b1b1;
+    }
+
+    button:disabled {
+      opacity: .58;
+      cursor: wait;
+    }
+
+    button svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(22px, 3vw, 30px);
+      background: #4c6f6d;
+    }
+
+    .guide-card h2 {
+      max-width: 280px;
+      margin-bottom: 24px;
+      color: #e57f84;
+    }
+
+    .steps {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      padding: 15px 0;
+      border-top: 1px solid #e57f84;
+    }
+
+    .step-number {
+      color: #e57f84;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .step-copy {
+      color: #e57f84;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .guide-note {
+      margin: 24px 0 0;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: #e57f84;
+      color: #4c6f6d;
+      font: 10px/1.6 var(--mono-font);
+      font-weight: 700;
+    }
+
+    .footer-note {
+      padding: 18px 3px 0;
+      color: #40766d;
+      font: 9px var(--mono-font);
+      letter-spacing: .05em;
+      text-align: right;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 9px;
+    }
+
+    @media (max-width: 860px) {
       .hero {
+        min-height: 310px;
+        grid-template-columns: 1.1fr .9fr;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-card {
         display: grid;
-        min-height: 340px;
-        grid-template-columns: 1.05fr .95fr;
-        align-items: center;
-        gap: 28px;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+
+      .guide-card-top {
+        align-self: start;
+      }
+
+      .guide-note {
+        align-self: end;
+        margin: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-shell {
+        width: min(480px, calc(100% - 28px));
+        padding-top: 16px;
+      }
+
+      .site-header {
+        margin-bottom: 16px;
+      }
+
+      .brand-name {
+        font-size: 11px;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+      }
+
+      .header-label {
+        max-width: 110px;
+        font-size: 8px;
+        text-align: right;
+      }
+
+      .page-layout,
+      .content-grid {
+        gap: 12px;
+      }
+
+      .hero {
+        min-height: 0;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 27px 22px 40px;
+        border-radius: 24px;
+      }
+
+      .hero h1 {
+        font-size: clamp(40px, 12vw, 58px);
+      }
+
+      .hero-copy {
+        margin-top: 14px;
+        font-size: 14px;
+      }
+
+      .hero-action {
+        margin-top: 19px;
+      }
+
+      .hero-art {
+        min-height: 160px;
+        justify-content: flex-start;
         overflow: hidden;
-        padding: clamp(28px, 5vw, 58px);
-        border-radius: 30px;
-        background: var(--orange);
-        color: var(--white);
       }
-      .eyebrow { margin: 0 0 18px; font-size: 10px; }
-      .hero h1 { max-width: 620px; margin: 0; font-size: clamp(38px, 5.5vw, 68px); font-weight: 600; letter-spacing: -.065em; line-height: .98; }
-      .hero-copy { max-width: 440px; margin: 20px 0 0; color: rgba(255,255,255,.88); font-size: 16px; line-height: 1.6; }
-      .hero-action { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 12px 17px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; color: var(--white); font: 11px var(--mono-font); text-decoration: none; transition: background .2s ease, color .2s ease, transform .2s ease; }
-      .hero-action:hover { transform: translateY(-2px); background: var(--white); color: var(--orange); }
-      .hero-action svg { width: 14px; height: 14px; }
-      .hero-art { position: relative; display: flex; min-height: 240px; align-items: center; justify-content: center; }
-      .hero-ascii { margin: 0; color: rgba(255,255,255,.95); font: clamp(10px, 1.3vw, 16px)/1.28 var(--mono-font); letter-spacing: .08em; white-space: pre; }
-      .art-caption { position: absolute; right: 0; bottom: -27px; margin: 0; color: rgba(255,255,255,.78); font-size: 8px; line-height: 1.6; text-align: right; }
 
-      .content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); gap: 18px; align-items: stretch; }
-      .chat-card, .guide-card { min-width: 0; border-radius: 28px; }
-      .chat-card { padding: clamp(18px, 3vw, 30px); background: var(--white); border: 1px solid var(--line); }
-      .section-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-      .section-top h2, .guide-card h2 { margin: 0; font-size: clamp(21px, 2.4vw, 28px); font-weight: 550; letter-spacing: -.045em; }
-      .section-kicker { margin: 0 0 8px; color: var(--muted); font: 9px var(--mono-font); letter-spacing: .09em; text-transform: uppercase; }
-      .live-mark { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: 9px var(--mono-font); white-space: nowrap; }
-      .live-mark::before { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); content: ""; }
-
-      #chat { height: min(52vh, 500px); min-height: 310px; overflow-y: auto; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
-      .message { max-width: 82%; margin: 10px 0; padding: 13px 16px; border-radius: 18px; white-space: pre-wrap; line-height: 1.55; transition: transform .18s ease; }
-      .assistant { border: 1px solid var(--line); background: var(--white); }
-      .user { margin-left: auto; background: var(--orange); color: var(--white); }
-      .message.results { max-width: 100%; overflow: hidden; }
-      .results h3 { margin: 18px 0 9px; font: 700 10px var(--mono-font); letter-spacing: .06em; text-transform: uppercase; }
-      .results table { width: 100%; border-collapse: collapse; background: var(--white); font-size: 13px; }
-      .results th, .results td { padding: 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
-      .results th { background: var(--panel); font: 9px var(--mono-font); letter-spacing: .05em; text-transform: uppercase; }
-      .results a { color: var(--orange); font-weight: 600; }
-      .table-wrap { overflow-x: auto; margin-bottom: 14px; }
-      .results tr { transition: background .16s ease; }
-      .results tbody tr:hover { background: #fff4ef; }
-
-      form { display: flex; gap: 10px; margin-top: 14px; }
-      input { min-width: 0; flex: 1; padding: 13px 18px; border: 1px solid #c9c9c6; border-radius: 999px; outline: none; background: var(--white); color: var(--ink); font: 14px var(--body-font); transition: border-color .2s ease, box-shadow .2s ease; }
-      input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,74,15,.12); }
-      button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 21px; border: 1px solid var(--orange); border-radius: 999px; background: var(--orange); color: var(--white); font: 11px var(--mono-font); cursor: pointer; transition: background .2s ease, color .2s ease, transform .2s ease, opacity .2s ease; }
-      button:hover:not(:disabled) { transform: translateY(-2px); background: #e93d08; }
-      button:disabled { opacity: .58; cursor: wait; }
-      button svg { width: 15px; height: 15px; }
-
-      .guide-card { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(22px, 3vw, 30px); background: var(--panel); }
-      .guide-card h2 { max-width: 280px; margin-bottom: 24px; }
-      .steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-      .steps li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 15px 0; border-top: 1px solid #d5d5d2; }
-      .step-number { color: var(--orange); font-size: 10px; }
-      .step-copy { color: #51514e; font-size: 13px; line-height: 1.5; }
-      .guide-note { margin: 24px 0 0; padding: 15px 16px; border-radius: 18px; background: var(--white); color: var(--muted); font: 10px/1.6 var(--mono-font); }
-      .footer-note { padding: 18px 3px 0; color: var(--muted); font: 9px var(--mono-font); letter-spacing: .05em; text-align: right; text-transform: uppercase; }
-
-      @media (max-width: 860px) {
-        .hero { min-height: 310px; grid-template-columns: 1.1fr .9fr; }
-        .content-grid { grid-template-columns: 1fr; }
-        .guide-card { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-        .guide-card-top { align-self: start; }
-        .guide-note { align-self: end; margin: 0; }
+      .hero-ascii {
+        font-size: 11px;
       }
-      @media (max-width: 600px) {
-        .site-shell { width: min(480px, calc(100% - 28px)); padding-top: 16px; }
-        .site-header { margin-bottom: 16px; }
-        .brand-name { font-size: 11px; }
-        .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
-        .header-label { max-width: 110px; font-size: 8px; text-align: right; }
-        .page-layout, .content-grid { gap: 12px; }
-        .hero { min-height: 0; grid-template-columns: 1fr; gap: 14px; padding: 27px 22px 40px; border-radius: 24px; }
-        .hero h1 { font-size: clamp(40px, 12vw, 58px); }
-        .hero-copy { margin-top: 14px; font-size: 14px; }
-        .hero-action { margin-top: 19px; }
-        .hero-art { min-height: 160px; justify-content: flex-start; overflow: hidden; }
-        .hero-ascii { font-size: 11px; }
-        .art-caption { right: 0; bottom: -16px; }
-        .chat-card, .guide-card { border-radius: 22px; }
-        .chat-card { padding: 16px; }
-        .section-top h2 { font-size: 22px; }
-        #chat { height: 52vh; min-height: 280px; padding: 12px; border-radius: 16px; }
-        .message { max-width: 94%; padding: 11px 13px; font-size: 13px; }
-        .message.results { max-width: 100%; }
-        .results table { min-width: 560px; font-size: 12px; }
-        .results th, .results td { padding: 8px; }
-        form { gap: 7px; }
-        input { padding: 12px 14px; font-size: 13px; }
-        button { padding: 0 16px; }
-        .guide-card { display: flex; padding: 22px; }
-        .guide-note { margin-top: 20px; }
-        .footer-note { text-align: center; }
+
+      .art-caption {
+        right: 0;
+        bottom: -16px;
       }
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+
+      .chat-card,
+      .guide-card {
+        border-radius: 22px;
       }
-    </style>
-  </head>
-  <body>
-    <div class="site-shell">
-      <header class="site-header">
-        <a class="brand" href="./" aria-label="Another AI Thing home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <path d="M24 4v8m0 24v8M4 24h8m24 0h8M9.86 9.86l5.66 5.66m16.96 16.96 5.66 5.66m0-28.28-5.66 5.66M15.52 32.48l-5.66 5.66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="24" cy="24" r="4.3" fill="currentColor"/>
+
+      .chat-card {
+        padding: 16px;
+      }
+
+      .section-top h2 {
+        font-size: 22px;
+      }
+
+      #chat {
+        height: 52vh;
+        min-height: 280px;
+        padding: 12px;
+        border-radius: 16px;
+      }
+
+      .message {
+        max-width: 94%;
+        padding: 11px 13px;
+        font-size: 13px;
+      }
+
+      .message.results {
+        max-width: 100%;
+      }
+
+      .results table {
+        min-width: 560px;
+        font-size: 12px;
+      }
+
+      .results th,
+      .results td {
+        padding: 8px;
+      }
+
+      form {
+        gap: 7px;
+      }
+
+      input {
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+
+      button {
+        padding: 0 16px;
+      }
+
+      .guide-card {
+        display: flex;
+        padding: 22px;
+      }
+
+      .guide-note {
+        margin-top: 20px;
+      }
+
+      .footer-note {
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+      #hero-title {
+        color : #4c6f6d;
+      }
+      .eyebrow {
+        color : #4c6f6d;
+ 
+    }
+  }
+  </style>
+</head>
+
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Scheme-Matching Assistant home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path
+              d="M24 4v8m0 24v8M4 24h8m24 0h8M9.86 9.86l5.66 5.66m16.96 16.96 5.66 5.66m0-28.28-5.66 5.66M15.52 32.48l-5.66 5.66"
+              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="24" cy="24" r="4.3" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-name">SCHEME MATCHING AI </span>
+      </a>
+      <span class="header-label">Government scheme matching / India</span>
+    </header>
+
+    <main class="page-layout">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <p class="eyebrow">A LITTLE HELP FINDING YOUR NEXT STEP</p>
+          <h1 id="hero-title">Discover<br>What's Available for You :)</h1>
+          <p class="hero-copy">Explore Indian government schemes, understand what you may qualify for, and see what
+            criteria near-matches still need</p>
+          <a class="hero-action" href="#chat-panel">
+            Start a conversation
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
             </svg>
-          </span>
-          <span class="brand-name">ANOTHER AI THING</span>
-        </a>
-        <span class="header-label">Government scheme matching / India</span>
-      </header>
-
-      <main class="page-layout">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-content">
-            <p class="eyebrow">A LITTLE HELP FINDING YOUR NEXT STEP</p>
-            <h1 id="hero-title">Find support<br>that fits your life.</h1>
-            <p class="hero-copy">Explore Indian government schemes, understand what you may qualify for, and see what criteria near-matches still need.</p>
-            <a class="hero-action" href="#chat-panel">
-              Start a conversation
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-          <div class="hero-art" aria-label="Decorative data pattern">
-            <pre class="hero-ascii" aria-hidden="true">. 0 1 . 0 1 . 0 1 .
+          </a>
+        </div>
+        <div class="hero-art" aria-label="Decorative data pattern">
+          <pre class="hero-ascii" aria-hidden="true">. 0 1 . 0 1 . 0 1 .
   0 1 / 0 1 \ 0 1
 . 1 / . . . \ 0 .
   / . 0 1 0 . \
@@ -176,288 +690,301 @@
 . 0 \ . . . / 1 .
   1 0 \ 1 / 0 1
 . 1 0 . 1 . 0 1 .</pre>
-            <p class="art-caption">a small signal, finding its way<br>one detail at a time</p>
+          <p class="art-caption">a small signal, finding its way<br>one detail at a time</p>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="chat-card" id="chat-panel" aria-labelledby="chat-title">
+          <div class="section-top">
+            <div>
+              <p class="section-kicker">Your conversation</p>
+              <h2 id="chat-title">Let’s find your options.</h2>
+            </div>
+            <span class="live-mark">English / Hindi</span>
           </div>
+          <div id="chat" aria-live="polite"></div>
+          <form id="form">
+            <input id="message" placeholder="Type your message..." autocomplete="off" maxlength="1600"
+              aria-label="Type your message" required>
+            <button id="send" type="submit">
+              Send
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m3 8 10-5-3.5 10-1.6-4L3 8Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path d="m7.9 9 2.2-2.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
         </section>
 
-        <div class="content-grid">
-          <section class="chat-card" id="chat-panel" aria-labelledby="chat-title">
-            <div class="section-top">
-              <div>
-                <p class="section-kicker">Your conversation</p>
-                <h2 id="chat-title">Let’s find your options.</h2>
-              </div>
-              <span class="live-mark">English / Hindi</span>
-            </div>
-            <div id="chat" aria-live="polite"></div>
-            <form id="form">
-              <input id="message" placeholder="Type your message..." autocomplete="off" maxlength="1600" aria-label="Type your message" required>
-              <button id="send" type="submit">
-                Send
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 10-5-3.5 10-1.6-4L3 8Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="m7.9 9 2.2-2.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
-              </button>
-            </form>
-          </section>
+        <aside class="guide-card" aria-labelledby="guide-title">
+          <div class="guide-card-top">
+            <p class="section-kicker">How it works</p>
+            <h2 id="guide-title">A few details.<br>Clearer possibilities.</h2>
+            <ol class="steps">
+              <li><span class="step-number">01</span><span class="step-copy">Share a little about your age and what you
+                  do.</span></li>
+              <li><span class="step-number">02</span><span class="step-copy">Add the details that shape
+                  eligibility.</span></li>
+              <li><span class="step-number">03</span><span class="step-copy">Review possible matches and the criteria
+                  still needed.</span></li>
+            </ol>
+          </div>
+          <p class="guide-note">A starting point, not a final decision. Always confirm current requirements with the
+            official scheme portal.</p>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer-note">Useful information / verified at the source</footer>
+  </div>
+  <script>
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("form");
+    const input = document.getElementById("message");
+    const send = document.getElementById("send");
+    const isGithubPages = window.location.hostname === "amann0071.github.io";
+    const GEMINI_API_URL = "https://ai-hackathon-silk.vercel.app/api/gemini";
+    const apiBaseUrl = document.querySelector('meta[name="api-base-url"]').content.trim().replace(/\/$/, "");
+    let sessionId = null;
+    let geminiHistory = [];
 
-          <aside class="guide-card" aria-labelledby="guide-title">
-            <div class="guide-card-top">
-              <p class="section-kicker">How it works</p>
-              <h2 id="guide-title">A few details.<br>Clearer possibilities.</h2>
-              <ol class="steps">
-                <li><span class="step-number">01</span><span class="step-copy">Share a little about your age and what you do.</span></li>
-                <li><span class="step-number">02</span><span class="step-copy">Add the details that shape eligibility.</span></li>
-                <li><span class="step-number">03</span><span class="step-copy">Review possible matches and the criteria still needed.</span></li>
-              </ol>
-            </div>
-            <p class="guide-note">A starting point, not a final decision. Always confirm current requirements with the official scheme portal.</p>
-          </aside>
-        </div>
-      </main>
-      <footer class="footer-note">Useful information / verified at the source</footer>
-    </div>
-    <script>
-      const chat = document.getElementById("chat");
-      const form = document.getElementById("form");
-      const input = document.getElementById("message");
-      const send = document.getElementById("send");
-      const isGithubPages = window.location.hostname === "amann0071.github.io";
-      const GEMINI_API_URL = "https://ai-hackathon-silk.vercel.app/api/gemini";
-      const apiBaseUrl = document.querySelector('meta[name="api-base-url"]').content.trim().replace(/\/$/, "");
-      let sessionId = null;
-      let geminiHistory = [];
-
-      function buildGeminiPrompt() {
-        const instructions = "You are a helpful Indian government-scheme assistant. Ask one question at a time to learn age, occupation, social category, gender, and annual family income. Once you have enough details, label and show eligible schemes in a Markdown table with Scheme, Category, Benefit, and Official details columns; label near-matches separately in a Markdown table with Scheme, Criteria to meet, and Official details columns. Explain unmet criteria. Do not invent schemes, benefits, URLs, or eligibility rules; say when unsure and advise checking official portals. Keep follow-up questions as normal text, not a table.";
-        let turns = geminiHistory.slice(-8);
-        let conversation = turns.map((turn) => `${turn.role}: ${turn.content}`).join("\n");
-        while (instructions.length + conversation.length + 2 > 2000 && turns.length > 1) {
-          turns = turns.slice(1);
-          conversation = turns.map((turn) => `${turn.role}: ${turn.content}`).join("\n");
-        }
-        const prompt = `${instructions}\n\n${conversation}`;
-        if (prompt.length > 2000) throw new Error("Message is too long. Please shorten it.");
-        return prompt;
+    function buildGeminiPrompt() {
+      const instructions = "You are a helpful Indian government-scheme assistant. Ask one question at a time to learn age, occupation, social category, gender, and annual family income. Once you have enough details, label and show eligible schemes in a Markdown table with Scheme, Category, Benefit, and Official details columns; label near-matches separately in a Markdown table with Scheme, Criteria to meet, and Official details columns. Explain unmet criteria. Do not invent schemes, benefits, URLs, or eligibility rules; say when unsure and advise checking official portals. Keep follow-up questions as normal text, not a table.";
+      let turns = geminiHistory.slice(-8);
+      let conversation = turns.map((turn) => `${turn.role}: ${turn.content}`).join("\n");
+      while (instructions.length + conversation.length + 2 > 2000 && turns.length > 1) {
+        turns = turns.slice(1);
+        conversation = turns.map((turn) => `${turn.role}: ${turn.content}`).join("\n");
       }
+      const prompt = `${instructions}\n\n${conversation}`;
+      if (prompt.length > 2000) throw new Error("Message is too long. Please shorten it.");
+      return prompt;
+    }
 
-      async function sendToGemini() {
-        const response = await fetch(GEMINI_API_URL, {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({prompt: buildGeminiPrompt()})
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || `Chat request failed (HTTP ${response.status})`);
-        if (typeof data.text !== "string" || !data.text.trim()) {
-          throw new Error("The chat service returned an empty response.");
-        }
-        return data.text;
-      }
-
-      function addTable(parent, title, columns, rows, getCells) {
-        if (!rows.length) return;
-        if (title) {
-          const heading = document.createElement("h3");
-          heading.textContent = title;
-          parent.appendChild(heading);
-        }
-
-        const wrapper = document.createElement("div");
-        wrapper.className = "table-wrap";
-        const table = document.createElement("table");
-        const header = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-        for (const column of columns) {
-          const cell = document.createElement("th");
-          cell.scope = "col";
-          cell.textContent = column;
-          headerRow.appendChild(cell);
-        }
-        header.appendChild(headerRow);
-        table.appendChild(header);
-
-        const body = document.createElement("tbody");
-        for (const row of rows) {
-          const tableRow = document.createElement("tr");
-          for (const value of getCells(row)) {
-            const cell = document.createElement("td");
-            if (value && typeof value === "object") {
-              const link = document.createElement("a");
-              link.href = value.href;
-              link.textContent = value.label;
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
-              cell.appendChild(link);
-            } else {
-              cell.textContent = value || "";
-            }
-            tableRow.appendChild(cell);
-          }
-          body.appendChild(tableRow);
-        }
-        table.appendChild(body);
-        wrapper.appendChild(table);
-        parent.appendChild(wrapper);
-      }
-
-      function splitMarkdownTableRow(line) {
-        let content = line.trim();
-        if (content.startsWith("|")) content = content.slice(1);
-        if (content.endsWith("|")) content = content.slice(0, -1);
-        return content.split("|").map((cell) => cell.trim().replace(/\\\|/g, "|"));
-      }
-
-      function isMarkdownTableSeparator(line) {
-        const cells = splitMarkdownTableRow(line);
-        return cells.length > 1 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
-      }
-
-      function stripMarkdownEmphasis(value) {
-        return value.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1").trim();
-      }
-
-      function parseMarkdownTableCell(value) {
-        const cleaned = stripMarkdownEmphasis(value);
-        const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/i.exec(cleaned);
-        return link ? {label: link[1], href: link[2]} : cleaned;
-      }
-
-      function renderAssistantReply(parent, text) {
-        const lines = text.split(/\r?\n/);
-        let pendingText = [];
-        let hasTable = false;
-        let index = 0;
-
-        function flushText() {
-          const content = pendingText.join("\n").trim();
-          if (content) {
-            for (const block of content.split(/\n{2,}/)) {
-              const headingText = block.trim().replace(/^#{1,6}\s*/, "").replace(/:$/, "");
-              if (/^(eligible schemes|(?:(?:potential)\s+)?near[- ]matches)\b/i.test(headingText)) {
-                const heading = document.createElement("h3");
-                heading.textContent = stripMarkdownEmphasis(headingText);
-                parent.appendChild(heading);
-              } else {
-                const paragraph = document.createElement("p");
-                paragraph.textContent = block;
-                parent.appendChild(paragraph);
-              }
-            }
-          }
-          pendingText = [];
-        }
-
-        while (index < lines.length) {
-          if (
-            index + 1 < lines.length &&
-            lines[index].includes("|") &&
-            isMarkdownTableSeparator(lines[index + 1])
-          ) {
-            flushText();
-            const columns = splitMarkdownTableRow(lines[index]).map(stripMarkdownEmphasis);
-            const rows = [];
-            index += 2;
-            while (index < lines.length && lines[index].trim() && lines[index].includes("|")) {
-              const cells = splitMarkdownTableRow(lines[index]);
-              rows.push(columns.map((_, cellIndex) => parseMarkdownTableCell(cells[cellIndex] || "")));
-              index += 1;
-            }
-
-            if (rows.length) {
-              addTable(parent, "", columns, rows, (row) => row);
-              hasTable = true;
-            } else {
-              pendingText.push(lines[index - 2], lines[index - 1]);
-            }
-            continue;
-          }
-          pendingText.push(lines[index]);
-          index += 1;
-        }
-
-        flushText();
-        if (hasTable) parent.classList.add("results");
-      }
-
-      function addMessage(role, text, results) {
-        const node = document.createElement("div");
-        node.className = `message ${role}`;
-        const eligible = results && results.exact_matches;
-        const nearMatches = results && results.near_misses;
-        if (role === "assistant" && (eligible?.length || nearMatches?.length)) {
-          node.classList.add("results");
-          const intro = document.createElement("p");
-          intro.textContent = "Here are the schemes matched against the details you provided:";
-          node.appendChild(intro);
-          addTable(node, "Eligible schemes", ["Scheme", "Category", "Benefit", "Official details"], eligible ? eligible.slice(0, 5) : [], (scheme) => [
-            scheme.name,
-            scheme.category,
-            scheme.benefit_summary,
-            {label: "View official site", href: scheme.official_url}
-          ]);
-          addTable(node, "Potential near-matches", ["Scheme", "Criteria to meet", "Official details"], nearMatches ? nearMatches.slice(0, 5) : [], (scheme) => [
-            scheme.name,
-            scheme.eligibility_guidance || scheme.failed_reasons?.join(" ") || "Check the scheme requirements.",
-            {label: "View official site", href: scheme.official_url}
-          ]);
-          const note = document.createElement("p");
-          note.textContent = "Please verify current eligibility and application details on the official scheme portal.";
-          node.appendChild(note);
-        } else if (role === "assistant") {
-          renderAssistantReply(node, text);
-        } else {
-          node.textContent = text;
-        }
-        chat.appendChild(node);
-        chat.scrollTop = chat.scrollHeight;
-      }
-
-      async function reset() {
-        if (isGithubPages) {
-          const greeting = "Namaste! I can help you discover Indian government schemes. What is your age and what do you currently do?";
-          geminiHistory = [{role: "assistant", content: greeting}];
-          addMessage("assistant", greeting);
-          return;
-        }
-        const response = await fetch(`${apiBaseUrl}/reset`, { method: "POST", headers: {"Content-Type":"application/json"}, body:"{}" });
-        if (!response.ok) throw new Error(`Could not start chat (HTTP ${response.status})`);
-        const data = await response.json();
-        sessionId = data.session_id;
-        addMessage("assistant", data.reply, data.results);
-      }
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const text = input.value.trim();
-        if (!text) return;
-        addMessage("user", text);
-        input.value = "";
-        send.disabled = true;
-        try {
-          if (isGithubPages) {
-            geminiHistory.push({role: "user", content: text});
-            const reply = await sendToGemini();
-            geminiHistory.push({role: "assistant", content: reply});
-            addMessage("assistant", reply);
-          } else {
-            const response = await fetch(`${apiBaseUrl}/chat`, {
-              method: "POST",
-              headers: {"Content-Type": "application/json"},
-              body: JSON.stringify({session_id: sessionId, message: text})
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.detail || "Chat request failed");
-            sessionId = data.session_id;
-            addMessage("assistant", data.reply, data.results);
-          }
-        } catch (error) {
-          addMessage("assistant", `Error: ${error.message}`);
-        } finally {
-          send.disabled = false;
-          input.focus();
-        }
+    async function sendToGemini() {
+      const response = await fetch(GEMINI_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: buildGeminiPrompt() })
       });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Chat request failed (HTTP ${response.status})`);
+      if (typeof data.text !== "string" || !data.text.trim()) {
+        throw new Error("The chat service returned an empty response.");
+      }
+      return data.text;
+    }
 
-      reset().catch((error) => addMessage("assistant", `Error: ${error.message}`));
-    </script>
-  </body>
+    function addTable(parent, title, columns, rows, getCells) {
+      if (!rows.length) return;
+      if (title) {
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        parent.appendChild(heading);
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrap";
+      const table = document.createElement("table");
+      const header = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      for (const column of columns) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = column;
+        headerRow.appendChild(cell);
+      }
+      header.appendChild(headerRow);
+      table.appendChild(header);
+
+      const body = document.createElement("tbody");
+      for (const row of rows) {
+        const tableRow = document.createElement("tr");
+        for (const value of getCells(row)) {
+          const cell = document.createElement("td");
+          if (value && typeof value === "object") {
+            const link = document.createElement("a");
+            link.href = value.href;
+            link.textContent = value.label;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            cell.appendChild(link);
+          } else {
+            cell.textContent = value || "";
+          }
+          tableRow.appendChild(cell);
+        }
+        body.appendChild(tableRow);
+      }
+      table.appendChild(body);
+      wrapper.appendChild(table);
+      parent.appendChild(wrapper);
+    }
+
+    function splitMarkdownTableRow(line) {
+      let content = line.trim();
+      if (content.startsWith("|")) content = content.slice(1);
+      if (content.endsWith("|")) content = content.slice(0, -1);
+      return content.split("|").map((cell) => cell.trim().replace(/\\\|/g, "|"));
+    }
+
+    function isMarkdownTableSeparator(line) {
+      const cells = splitMarkdownTableRow(line);
+      return cells.length > 1 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+    }
+
+    function stripMarkdownEmphasis(value) {
+      return value.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1").trim();
+    }
+
+    function parseMarkdownTableCell(value) {
+      const cleaned = stripMarkdownEmphasis(value);
+      const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/i.exec(cleaned);
+      return link ? { label: link[1], href: link[2] } : cleaned;
+    }
+
+    function renderAssistantReply(parent, text) {
+      const lines = text.split(/\r?\n/);
+      let pendingText = [];
+      let hasTable = false;
+      let index = 0;
+
+      function flushText() {
+        const content = pendingText.join("\n").trim();
+        if (content) {
+          for (const block of content.split(/\n{2,}/)) {
+            const headingText = block.trim().replace(/^#{1,6}\s*/, "").replace(/:$/, "");
+            if (/^(eligible schemes|(?:(?:potential)\s+)?near[- ]matches)\b/i.test(headingText)) {
+              const heading = document.createElement("h3");
+              heading.textContent = stripMarkdownEmphasis(headingText);
+              parent.appendChild(heading);
+            } else {
+              const paragraph = document.createElement("p");
+              paragraph.textContent = block;
+              parent.appendChild(paragraph);
+            }
+          }
+        }
+        pendingText = [];
+      }
+
+      while (index < lines.length) {
+        if (
+          index + 1 < lines.length &&
+          lines[index].includes("|") &&
+          isMarkdownTableSeparator(lines[index + 1])
+        ) {
+          flushText();
+          const columns = splitMarkdownTableRow(lines[index]).map(stripMarkdownEmphasis);
+          const rows = [];
+          index += 2;
+          while (index < lines.length && lines[index].trim() && lines[index].includes("|")) {
+            const cells = splitMarkdownTableRow(lines[index]);
+            rows.push(columns.map((_, cellIndex) => parseMarkdownTableCell(cells[cellIndex] || "")));
+            index += 1;
+          }
+
+          if (rows.length) {
+            addTable(parent, "", columns, rows, (row) => row);
+            hasTable = true;
+          } else {
+            pendingText.push(lines[index - 2], lines[index - 1]);
+          }
+          continue;
+        }
+        pendingText.push(lines[index]);
+        index += 1;
+      }
+
+      flushText();
+      if (hasTable) parent.classList.add("results");
+    }
+
+    function addMessage(role, text, results) {
+      const node = document.createElement("div");
+      node.className = `message ${role}`;
+      if (typeof text === "string" && text.startsWith("Error:")) {
+        node.classList.add("error");
+      }
+      const eligible = results && results.exact_matches;
+      const nearMatches = results && results.near_misses;
+      if (role === "assistant" && (eligible?.length || nearMatches?.length)) {
+        node.classList.add("results");
+        const intro = document.createElement("p");
+        intro.textContent = "Here are the schemes matched against the details you provided:";
+        node.appendChild(intro);
+        addTable(node, "Eligible schemes", ["Scheme", "Category", "Benefit", "Official details"], eligible ? eligible.slice(0, 5) : [], (scheme) => [
+          scheme.name,
+          scheme.category,
+          scheme.benefit_summary,
+          { label: "View official site", href: scheme.official_url }
+        ]);
+        addTable(node, "Potential near-matches", ["Scheme", "Criteria to meet", "Official details"], nearMatches ? nearMatches.slice(0, 5) : [], (scheme) => [
+          scheme.name,
+          scheme.eligibility_guidance || scheme.failed_reasons?.join(" ") || "Check the scheme requirements.",
+          { label: "View official site", href: scheme.official_url }
+        ]);
+        const note = document.createElement("p");
+        note.textContent = "Please verify current eligibility and application details on the official scheme portal.";
+        node.appendChild(note);
+      } else if (role === "assistant") {
+        renderAssistantReply(node, text);
+      } else {
+        node.textContent = text;
+      }
+      chat.appendChild(node);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function reset() {
+      if (isGithubPages) {
+        const greeting = "Namaste! I can help you discover Indian government schemes. What is your age and what do you currently do?";
+        geminiHistory = [{ role: "assistant", content: greeting }];
+        addMessage("assistant", greeting);
+        return;
+      }
+      const response = await fetch(`${apiBaseUrl}/reset`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      if (!response.ok) throw new Error(`Could not start chat (HTTP ${response.status})`);
+      const data = await response.json();
+      sessionId = data.session_id;
+      addMessage("assistant", data.reply, data.results);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage("user", text);
+      input.value = "";
+      send.disabled = true;
+      try {
+        if (isGithubPages) {
+          geminiHistory.push({ role: "user", content: text });
+          const reply = await sendToGemini();
+          geminiHistory.push({ role: "assistant", content: reply });
+          addMessage("assistant", reply);
+        } else {
+          const response = await fetch(`${apiBaseUrl}/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId, message: text })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || "Chat request failed");
+          sessionId = data.session_id;
+          addMessage("assistant", data.reply, data.results);
+        }
+      } catch (error) {
+        addMessage("assistant", `Error: ${error.message}`);
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    });
+
+    reset().catch((error) => addMessage("assistant", `Error: ${error.message}`));
+  </script>
+</body>
+
 </html>
