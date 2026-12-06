@@ -751,7 +751,7 @@
     let geminiHistory = [];
 
     function buildGeminiPrompt() {
-      const instructions = "You are a helpful Indian government-scheme assistant. Ask one question at a time to learn age, occupation, social category, gender, and annual family income. Once you have enough details, label and show eligible schemes in a Markdown table with Scheme, Category, Benefit, and Official details columns; label near-matches separately in a Markdown table with Scheme, Criteria to meet, and Official details columns. Explain unmet criteria. Do not invent schemes, benefits, URLs, or eligibility rules; say when unsure and advise checking official portals. Keep follow-up questions as normal text, not a table.";
+      const instructions = "You are a helpful Indian government-scheme assistant. Ask one question at a time to learn age, occupation, social category, gender, and annual family income. Once you have enough details, label and show eligible schemes in a Markdown table with Scheme, Category, Benefit, and Live website columns; label near-matches separately in a Markdown table with Scheme, Criteria to meet, and Live website columns. Link each scheme's official website in the Live website column using [Visit website](https://...). Do not invent schemes, benefits, URLs, or eligibility rules; say when unsure and advise checking official portals. Keep follow-up questions as normal text, not a table.";
       let turns = geminiHistory.slice(-8);
       let conversation = turns.map((turn) => `${turn.role}: ${turn.content}`).join("\n");
       while (instructions.length + conversation.length + 2 > 2000 && turns.length > 1) {
@@ -915,16 +915,16 @@
         const intro = document.createElement("p");
         intro.textContent = "Here are the schemes matched against the details you provided:";
         node.appendChild(intro);
-        addTable(node, "Eligible schemes", ["Scheme", "Category", "Benefit", "Official details"], eligible ? eligible.slice(0, 5) : [], (scheme) => [
+        addTable(node, "Eligible schemes", ["Scheme", "Category", "Benefit", "Live website"], eligible ? eligible.slice(0, 5) : [], (scheme) => [
           scheme.name,
           scheme.category,
           scheme.benefit_summary,
-          { label: "View official site", href: scheme.official_url }
+          { label: "Visit website", href: scheme.official_url }
         ]);
-        addTable(node, "Potential near-matches", ["Scheme", "Criteria to meet", "Official details"], nearMatches ? nearMatches.slice(0, 5) : [], (scheme) => [
+        addTable(node, "Potential near-matches", ["Scheme", "Criteria to meet", "Live website"], nearMatches ? nearMatches.slice(0, 5) : [], (scheme) => [
           scheme.name,
           scheme.eligibility_guidance || scheme.failed_reasons?.join(" ") || "Check the scheme requirements.",
-          { label: "View official site", href: scheme.official_url }
+          { label: "Visit website", href: scheme.official_url }
         ]);
         const note = document.createElement("p");
         note.textContent = "Please verify current eligibility and application details on the official scheme portal.";
